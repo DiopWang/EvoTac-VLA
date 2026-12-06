@@ -1,0 +1,130 @@
+const benchmarks = {
+ real: {name:'Real-world robot',avg:'77.3',gain:'25.3',protocol:'30 evaluation trials per task. RealMan RM65-B with Xense G1-WS sensors; wrist-camera visual input. 50 demonstrations per task.',tasks:['Lift Bottle','Wipe Board','Toaster Button','Grasp Chip','Insert Tube'],rows:[['ACT',3.3,0,3.3,6.7,6.7,4.0],['π0.5',50,30,76.7,40,50,49.3],['DreamTacVLA',40,23.3,43.3,16.7,56.7,36.0],['SimpleTouch',63.3,30,66.7,26.7,50,47.3],['N0-VTLA',66.7,70,60,23.3,63.3,56.7],['FTP-1',46.7,33.3,83.3,33.3,63.3,52.0],['EvoTac-VLA',76.7,86.7,100,50,73.3,77.3]],decimals:1},
+ univtac:{name:'UniVTAC',avg:'83.50',gain:'16.83',protocol:'100 evaluation episodes per task. Simulated GelSight Mini sensors; single-task training. Public baseline results follow the manuscript protocol.',tasks:['Lift Bottle','Pull-out Key','Lift Can','Put Bottle','Insert Hole','Insert Tube'],rows:[['VITaL',72,47,8,32,25,34,36.33],['UniVTAC-ACT',71,46,29,31,25,56,43.00],['π0.5',97,38,72,16,31,41,49.17],['Tactile-VLA',97,32,15,10,41,56,41.83],['TacForcing',90,48,63,43,69,79,65.33],['TF²-Steering',98,34,60,44,94,80,68.33],['SimpleTouch',100,62,68,50,58,88,71.00],['FTP-1',97,48,65,47,64,79,66.67],['EvoTac-VLA',100,95,69,57,91,89,83.50]],decimals:2},
+ openvitac:{name:'OpenViTac',avg:'70.16',gain:'9.50',protocol:'100 evaluation episodes per task, except Insert Block v2 (300 episodes). Simulated GelSight Mini sensors; single-task training.',tasks:['Weight Classification','Hardness Classification','Roughness Classification','Gear Assembly','Pull Drawer','Insert USB','Insert Block v1','Insert Block v2'],rows:[['π0.5',53,60,64,87,99,14,9,9.3,49.41],['FastWAM',49,84,67,51,88,6,0,0,43.13],['Lingbot-VA',50,44,39,59,15,2,2,6,27.13],['N0-TWAM',85,52,100,73,100,8,12,7,54.63],['N0-VTLA',52,97,100,51,87,17,0,0,50.50],['OpenVTLA',89,99,100,91,99,27,11,8,65.50],['FTP-1',61,100,100,83,94,27,12,8.3,60.66],['EvoTac-VLA',90,100,100,93,97,42,19,20.3,70.16]],decimals:2}
+};
+const stages = [
+  {
+    title: 'Initial grasp',
+    cue: 'Start with the two fingertip views. These marker patterns provide a reference for the changes that follow.',
+    ftp: 'Grasps the key with balanced contact.',
+    evo: 'Grasps the key with a similar contact pattern.'
+  },
+  {
+    title: 'Rotational limit',
+    cue: 'Both grippers have reached the same mechanical stop. Compare this frame with the grasp to see how contact has changed.',
+    ftp: 'Turns the key until it reaches the stop.',
+    evo: 'Reaches the stop as contact force rises.'
+  },
+  {
+    title: 'Contact transition',
+    cue: 'Compare the right fingertip (R) across T2 and T3 to see how the marker pattern changes as each gripper responds to the stop.',
+    ftp: 'Keeps twisting as it pulls. Shear builds at the fingertips.',
+    evo: 'Re-centers before pulling, relieving shear at the fingertips.'
+  },
+  {
+    title: 'Key extraction',
+    cue: 'Read the final gripper pose together with the tactile markers to see which grasp held during extraction.',
+    ftp: 'The key slips during the pull and extraction fails.',
+    evo: 'Pulls the key straight out with no visible marker slip.'
+  }
+];
+const ablations={
+ components:{rows:[['Without TDUE',70.83],['Without PAE',72.67],['Full EvoTac-VLA',83.50]],insight:'Removing either expert reduces success. The full model combines future interaction foresight with historical contact dynamics.',source:'Table 4'},
+ modalities:{rows:[['Visual foresight only',69.83],['Tactile foresight only',78.17],['Visual + tactile',83.50]],insight:'Tactile foresight alone outperforms visual foresight. Combining the two modalities gives the highest reported average success, joining local contact evolution with broader visual context.',source:'Table 8'},
+ information:{rows:[['Current as future target',74.67],['Current as history',68.67],['Full EvoTac-VLA',83.50]],insight:'Both controls retain the full architecture. Replacing future targets or tactile history with current-frame information lowers success, supporting the value of temporal information beyond extra capacity.',source:'Table 6'},
+ direction:{rows:[['No foresight readout',72.17],['No future supervision',76.33],['Reverse only',72.00],['Bidirectional',75.33],['Action reads foresight',83.50]],insight:'The highest reported success comes from supervised foresight with one-way readout by action tokens. This prevents foresight tokens from reading noisy action tokens.',source:'Table 7'}
+};
+const $=id=>document.getElementById(id);
+function setActive(selector,current){document.querySelectorAll(selector).forEach(b=>{b.classList.toggle('active',b===current);b.setAttribute('aria-pressed',String(b===current))})}
+function barHTML(name,value,decimals,ours){return `<div class="bar-row ${ours?'ours':''}" aria-label="${name}: ${value.toFixed(decimals)} percent"><span class="bar-label">${name}</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--value:${value}%"></div></div><span class="bar-value">${value.toFixed(decimals)}</span></div>`}
+const benchmarkScenes = {
+  univtac: { image: 'univtac-key-extraction.webp', alt: 'Robot gripper drawing the key from its purple fixture' },
+  openvitac: { image: 'gear-assembly-views.webp', alt: 'External and wrist views of the gripper aligning the red gear with the cyan gear' },
+  real: { image: 'wipe-board-trial1-contact.webp', alt: 'EvoTac-VLA gripping the blue eraser against the board during Wipe Board Trial 1' }
+};
+
+function renderBenchmark(key) {
+  const d = benchmarks[key];
+  const sorted = [...d.rows].sort((a, b) => b.at(-1) - a.at(-1));
+  const chart = $('benchmark-bars');
+
+  $('benchmark-label').textContent = d.name;
+  $('protocol').textContent = d.protocol;
+  const scene = benchmarkScenes[key];
+  const photo = $('benchmark-photo');
+  photo.src = 'assets/' + scene.image;
+  photo.alt = scene.alt;
+
+  const lead = Number((sorted[0].at(-1) - sorted[1].at(-1)).toFixed(d.decimals));
+  chart.innerHTML = sorted.map(([name, ...scores], index) => {
+    const value = scores.at(-1).toFixed(d.decimals);
+    const rank = String(index + 1).padStart(2, '0');
+    const leadBadge = index === 0
+      ? `<span class="rank-lead" title="${lead} percentage points ahead of ${sorted[1][0]}" aria-label="${lead} percentage points ahead of ${sorted[1][0]}">+${lead} pp</span>`
+      : '';
+    return `<div class="bar-row ${name === 'EvoTac-VLA' ? 'ours' : ''}" style="--bar-delay:${index * 45}ms">
+      <span class="rank-number" aria-label="Rank ${index + 1}">${rank}</span>
+      <span class="bar-label">${name}</span>
+      <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--value:${value}%"></div></div>
+      <span class="rank-result">${leadBadge}<span class="bar-value">${value}%</span></span>
+    </div>`;
+  }).join('');
+  $('results-table').innerHTML=`<table><caption class="sr-only">${d.name}: success rates in percent</caption><thead><tr><th scope="col">Method</th>${d.tasks.map(t=>`<th scope="col">${t}</th>`).join('')}<th scope="col">Average</th></tr></thead><tbody>${d.rows.map(r=>`<tr class="${r[0]==='EvoTac-VLA'?'ours':''}"><th scope="row">${r[0]}</th>${r.slice(1).map((n,i)=>`<td>${i===r.length-2?n.toFixed(d.decimals):n.toFixed(key==='real'?1:Number.isInteger(n)?0:1)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+}
+document.querySelector('.results-breakdown-link').addEventListener('click', () => {
+  $('task-level-results').open = true;
+});
+document.querySelectorAll('[data-benchmark]').forEach(b=>b.addEventListener('click',()=>{setActive('[data-benchmark]',b);renderBenchmark(b.dataset.benchmark)}));
+
+document.querySelectorAll('[data-stage]').forEach(button => {
+  button.addEventListener('click', () => {
+    const index = Number(button.dataset.stage);
+    const stage = stages[index];
+    setActive('[data-stage]', button);
+    $('key-ftp-image').src = `assets/key-stages/ftp1-${index + 1}.webp`;
+    $('key-evo-image').src = `assets/key-stages/evotac-${index + 1}.webp`;
+    $('key-ftp-image').alt = `FTP-1 during ${stage.title.toLowerCase()}, with left and right fingertip views`;
+    $('key-evo-image').alt = `EvoTac-VLA during ${stage.title.toLowerCase()}, with left and right fingertip views`;
+    $('key-ftp-note').textContent = stage.ftp;
+    $('key-evo-note').textContent = stage.evo;
+    $('stage-title').textContent = stage.title;
+    $('stage-copy').textContent = stage.cue;
+  });
+});
+function renderAblation(key){const d=ablations[key];$('ablation-bars').innerHTML=d.rows.map((r,i)=>barHTML(r[0],r[1],2,i===d.rows.length-1)).join('');$('ablation-insight').textContent=d.insight;$('ablation-source').textContent=`Source: manuscript, ${d.source}.`}
+document.querySelectorAll('[data-ablation]').forEach(b=>b.addEventListener('click',()=>{setActive('[data-ablation]',b);renderAblation(b.dataset.ablation)}));
+let previousFocus;
+document.querySelectorAll('[data-image]').forEach(b=>b.addEventListener('click',()=>{previousFocus=b;$('lightbox-image').src=b.dataset.image;$('lightbox-image').alt=b.dataset.caption;$('lightbox-caption').textContent=b.dataset.caption;$('lightbox').showModal()}));
+$('close-lightbox').addEventListener('click',()=>$('lightbox').close());$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').close()});$('lightbox').addEventListener('close',()=>previousFocus?.focus());
+renderBenchmark('univtac');renderAblation('components');
+const benchmarkBars = $('benchmark-bars');
+new IntersectionObserver(([entry]) => {
+  benchmarkBars.classList.toggle('is-in-view', entry.isIntersecting);
+}, { threshold: .2 }).observe(benchmarkBars);
+
+const iesFigure = document.querySelector('.idea-figure');
+const iesToggle = iesFigure.querySelector('.ies-toggle');
+let iesInView = false;
+let iesPaused = false;
+
+function updateIesPlayback() {
+  iesFigure.classList.toggle('is-playing', iesInView && !document.hidden && !iesPaused);
+}
+
+const iesObserver = new IntersectionObserver(([entry]) => {
+  iesInView = entry.isIntersecting && entry.intersectionRatio >= .3;
+  updateIesPlayback();
+}, { threshold: .3 });
+
+iesFigure.querySelector('img').decode().then(() => {
+  iesObserver.observe(iesFigure.querySelector('.ies-viewport'));
+  iesToggle.hidden = false;
+}).catch(() => { iesToggle.hidden = true; });
+
+document.addEventListener('visibilitychange', updateIesPlayback);
+iesToggle.addEventListener('click', () => {
+  iesPaused = !iesPaused;
+  iesToggle.textContent = iesPaused ? 'Resume animation' : 'Pause animation';
+  updateIesPlayback();
+});

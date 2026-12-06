@@ -1,10 +1,223 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvoTac-VLA · Project page</title>
-<style>
-:root{color-scheme:light dark;--paper:#f7faf9;--ink:#102941;--accent:#087c70;--rule:#b7cbc7}
-@media(prefers-color-scheme:dark){:root{--paper:#0d1e2b;--ink:#edf4f7;--accent:#78dac5;--rule:#3a565f}}
-body{margin:0;min-height:100svh;display:grid;align-items:center;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
-main{width:min(56rem,86vw);margin:auto;padding:4rem 0}
-h1{font-size:clamp(2.5rem,10vw,6.6rem);line-height:1;letter-spacing:-.065em;margin:0}h1 span{color:var(--accent)}
-p{max-width:38ch;font-size:clamp(1.15rem,2.8vw,1.85rem);line-height:1.42;margin:1.5rem 0 0;padding-top:1.35rem;border-top:1px solid var(--rule);text-wrap:balance}
-</style></head><body><main><h1>Evo<span>Tac</span>-VLA</h1><p>Unifying Interaction Foresight and Contact Dynamics Awareness for Visuotactile Manipulation</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EvoTac-VLA · Touch in motion</title>
+<meta name="description" content="EvoTac-VLA unifies interaction foresight and contact dynamics awareness for visuotactile manipulation. Explore the method, experiments, and contact-rich manipulation results.">
+<meta name="theme-color" content="#071a33"><meta property="og:title" content="EvoTac-VLA · Touch in motion"><meta property="og:description" content="Remember contact. Anticipate change. Act with foresight.">
+<script src="appearance.js"></script><link rel="icon" href="assets/evotac-wordmark.png" type="image/png"><link rel="stylesheet" href="style.css?v=28"><link rel="stylesheet" href="theme.css?v=28"><link rel="stylesheet" href="pipeline.css?v=9"><link rel="stylesheet" href="demos.css?v=36"><link rel="stylesheet" href="appearance.css?v=56"><link rel="stylesheet" href="results.css?v=49"><link rel="stylesheet" href="cover.css?v=30"><link rel="stylesheet" href="idea.css?v=57"><script src="cover.js?v=32" defer></script><script src="navigation.js?v=49" defer></script><script defer src="offline-demos.js?v=37"></script><script src="app.js?v=60" defer></script><script src="pipeline.js?v=10" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav wrap" aria-label="Main navigation"><a href="#top" class="brand" aria-label="EvoTac-VLA home"><img class="wordmark" src="assets/evotac-wordmark.png" alt="EvoTac-VLA" width="612" height="122"></a><div class="nav-links"><a href="#idea" aria-current="location">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#contact">In action</a><a href="#real-world-demos" data-watch-real-world>Videos</a><a href="#ablations">Ablations</a></div><div class="nav-actions"><button id="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g><path class="moon" d="M20.6 14.2A9 9 0 0 1 9.8 3.4 8.9 8.9 0 1 0 20.6 14.2Z"/></svg></button></div></nav></header>
+<main id="main">
+<div class="hero-shell">
+<section class="project-cover" id="top" aria-labelledby="cover-title">
+  <div class="cover-scenes" aria-hidden="true">
+    <img class="cover-tile cover-wipe" src="assets/cover/wipe-board-trial-1-new.jpg" data-still="assets/cover/wipe-board-trial-1-new.jpg" data-src="assets/cover/wipe-board-trial-1-approach.avif" width="512" height="384" alt="">
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/lift-can.jpg" data-src="assets/cover/lift-can.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/put-bottle.jpg" data-src="assets/cover/put-bottle.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-hole.jpg" data-src="assets/cover/insert-hole.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-chip" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/grasp-chip.jpg" data-src="assets/cover/grasp-chip.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/pull-out-key-wrist.jpg" data-src="assets/cover/pull-out-key-wrist.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-key" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/pull-out-key.jpg" data-src="assets/cover/pull-out-key.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/lift-bottle-alt.jpg" data-src="assets/cover/lift-bottle-alt-3x.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-usb.jpg" data-src="assets/cover/insert-usb.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/toaster-button.jpg" data-src="assets/cover/toaster-button.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/weight-classify.jpg" data-src="assets/cover/weight-classify.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-block-v1.jpg" data-src="assets/cover/insert-block-v1.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-tube.jpg" data-src="assets/cover/insert-tube.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/pull-drawer.jpg" data-src="assets/cover/pull-drawer.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-block.jpg" data-src="assets/cover/insert-block.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-lift" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/lift-bottle.jpg" data-src="assets/cover/lift-bottle-3x.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/insert-tube-sim.jpg" data-src="assets/cover/insert-tube-sim.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wipe cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/wipe-board.jpg" data-src="assets/cover/wipe-board.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/gear-assembly-wrist.jpg" data-src="assets/cover/gear-assembly-wrist.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/grasp-chip-close.jpg" data-src="assets/cover/grasp-chip-close.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/lift-bottle-sim.jpg" data-src="assets/cover/lift-bottle-sim-2x.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/roughness-classify.jpg" data-src="assets/cover/roughness-classify.mp4" width="512" height="384"></video>
+    <video class="cover-tile cover-wide" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/hardness-classify.jpg" data-src="assets/cover/hardness-classify.mp4" width="512" height="384"></video>
+    <video class="cover-tile" muted loop playsinline preload="none" disablepictureinpicture poster="assets/cover/gear-assembly.jpg" data-src="assets/cover/gear-assembly.mp4" width="512" height="384"></video>
+  </div>
+  <div class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow">VISUOTACTILE ROBOT LEARNING</p>
+      <h1 id="cover-title"><img class="hero-wordmark" src="assets/evotac-wordmark.png" width="612" height="122" alt="EvoTac-VLA" fetchpriority="high"></h1>
+      <h2 class="paper-title">Unifying Interaction Foresight and Contact Dynamics Awareness for Visuotactile Manipulation</h2>
+      <p class="cover-tagline">Touch has a past.<br>Action needs a <em>future.</em></p>
+      <div class="cover-credits" aria-label="Authors and affiliations">
+        <ul class="cover-authors" role="list" aria-label="Authors">
+          <li>Leyang Wang<sup>1,2*</sup></li>
+          <li>Yi Wang<sup>3</sup></li>
+          <li>Jiahang Bai<sup>2*</sup></li>
+          <li>Zixuan Huang<sup>2*</sup></li>
+          <li>Peili Ma<sup>4</sup></li>
+          <li>Yongda Chen<sup>2</sup></li>
+          <li>Zhihua Hua<sup>2</sup></li>
+          <li>Ruitao Zhang<sup>2</sup></li>
+          <li>Ze Chen<sup>2</sup></li>
+          <li>Erjin Zhou<sup>2</sup></li>
+          <li>Jikai Wang<sup>1†</sup></li>
+        </ul>
+        <ul class="cover-affiliations" role="list" aria-label="Affiliations">
+          <li><sup>1</sup> University of Science and Technology of China</li>
+          <li><sup>2</sup> Dexmal</li>
+          <li><sup>3</sup> Beijing Institute of Technology</li>
+          <li><sup>4</sup> Shantou University</li>
+        </ul>
+        <p class="cover-credit-notes">
+          <span><sup>*</sup> Work done during internships at Dexmal.</span>
+          <span><sup>†</sup> Corresponding author.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="metrics wrap" aria-label="Reported benchmark highlights"><div><span class="metric-context">UniVTAC · 6 tasks</span><strong>83.50<span>%</span></strong><p><b>+16.83 pp</b> over FTP-1</p></div><div><span class="metric-context">OpenViTac · 8 tasks</span><strong>70.16<span>%</span></strong><p><b>+9.50 pp</b> over FTP-1</p></div><div><span class="metric-context">Real world · 5 tasks</span><strong>77.3<span>%</span></strong><p><b>+25.3 pp</b> over FTP-1</p></div><p class="metric-note">Average task success rates reported in the manuscript. pp = percentage points.</p></section>
+</div><section class="section idea-section" id="idea" aria-labelledby="idea-title">
+  <div class="wrap">
+    <header class="section-head idea-heading">
+      <p class="eyebrow chapter-label">Overview</p>
+      <h2 id="idea-title">Interaction Evolution Space <span class="ies-acronym">(IES)</span></h2>
+      <p class="section-intro">As a robot inserts a peg, each movement changes what it sees and feels. IES brings together how the scene changes, how contact forces evolve, and how the robot acts next.</p>
+    </header>
+    <div class="idea-explainer">
+      <figure class="idea-figure">
+        <a href="assets/ies-teaser-typeset.svg" target="_blank" rel="noopener" aria-label="Open the interaction evolution diagram at full size">
+          <span class="ies-viewport" id="ies-diagram">
+            <img src="assets/ies-teaser-typeset.svg" width="2080" height="1080" loading="lazy" alt="A hand guides a peg into a hole. The IES inset connects visual scene evolution, future contact evolution, and action execution.">
+            <svg class="ies-cues" viewBox="0 0 540 280.31811" aria-hidden="true" focusable="false">
+              <g class="ies-scene" style="--cue-delay:0s"><path class="ies-outline" d="M 195.874811 247.265246 C 195.874811 248.201111 196.129335 249.136976 196.583562 249.931873 C 197.0652 250.754181 197.746541 251.431606 198.537523 251.885834 C 199.359831 252.367471 200.268285 252.594585 201.20415 252.594585 L 248.400711 252.594585 C 249.336576 252.594585 250.272441 252.340061 251.063422 251.885834 C 251.88573 251.404196 252.567071 250.722855 253.021299 249.931873 C 253.502936 249.109565 253.73005 248.201111 253.73005 247.265246 L 253.75746 189.637121 C 253.75746 188.701257 253.502936 187.765392 253.048709 186.97441 C 252.567071 186.152102 251.88573 185.470761 251.094748 185.016534 C 250.272441 184.534896 249.363986 184.307783 248.428121 184.307783 L 201.20415 184.280372 C 200.268285 184.280372 199.33242 184.534896 198.537523 184.989124 C 197.715215 185.470761 197.03779 186.152102 196.583562 186.943084 C 196.101925 187.765392 195.874811 188.673846 195.874811 189.609711 Z M 195.874811 247.265246 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)"/><path class="ies-trace" d="M 225.242953 235.36136 L 225.242953 187.569604 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)" pathLength="1"/><ellipse class="ies-contact-ring" cx="225.3" cy="77.6" rx="6" ry="2.5"/></g>
+              <g class="ies-contact" style="--cue-delay:2s"><path class="ies-outline" d="M 262.403441 247.265246 C 262.403441 248.201111 262.657965 249.136976 263.112192 249.931873 C 263.593829 250.754181 264.27517 251.431606 265.066152 251.885834 C 265.88846 252.367471 266.796915 252.594585 267.732779 252.594585 L 339.563337 252.594585 C 340.499202 252.594585 341.431151 252.340061 342.226049 251.885834 C 343.048357 251.404196 343.729698 250.722855 344.183925 249.931873 C 344.665562 249.109565 344.892676 248.201111 344.892676 247.265246 L 344.920086 189.637121 C 344.920086 188.701257 344.665562 187.765392 344.211335 186.97441 C 343.729698 186.152102 343.048357 185.470761 342.253459 185.016534 C 341.431151 184.534896 340.526612 184.307783 339.590748 184.307783 L 267.732779 184.280372 C 266.796915 184.280372 265.86105 184.534896 265.066152 184.989124 C 264.24776 185.470761 263.566419 186.152102 263.112192 186.943084 C 262.630554 187.765392 262.403441 188.673846 262.403441 189.609711 Z M 262.403441 247.265246 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)"/><path class="ies-trace" d="M 290.776981 191.309148 L 304.243253 191.309148 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)" pathLength="1"/><path class="ies-arrowhead" d="M 306.195312 88.792969 L 302.800781 86.867188 L 302.800781 90.742188 Z M 306.195312 88.792969 "/><ellipse class="ies-contact-ring ies-before" cx="288" cy="72.2" rx="6" ry="2.7"/><ellipse class="ies-contact-ring" cx="326.8" cy="74" rx="6" ry="2.7"/></g>
+              <g class="ies-action" style="--cue-delay:4s"><path class="ies-outline" d="M 353.507331 247.265246 C 353.507331 248.201111 353.765771 249.136976 354.216082 249.931873 C 354.69772 250.754181 355.37906 251.431606 356.173958 251.885834 C 356.996266 252.367471 357.900805 252.594585 358.83667 252.594585 L 403.115995 252.594585 C 404.05186 252.594585 404.987725 252.340061 405.778707 251.885834 C 406.601015 251.404196 407.282356 250.722855 407.736583 249.931873 C 408.21822 249.109565 408.445334 248.201111 408.445334 247.265246 L 408.472744 189.637121 C 408.472744 188.701257 408.21822 187.765392 407.763993 186.97441 C 407.282356 186.152102 406.601015 185.470761 405.806117 185.016534 C 404.987725 184.534896 404.07927 184.307783 403.143405 184.307783 L 358.83667 184.280372 C 357.900805 184.280372 356.968856 184.534896 356.173958 184.989124 C 355.35165 185.470761 354.670309 186.152102 354.216082 186.943084 C 353.734445 187.765392 353.507331 188.673846 353.507331 189.609711 Z M 353.507331 247.265246 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)"/><path class="ies-trace" d="M 364.420532 195.816178 C 366.237441 200.69129 368.759186 204.916386 370.572179 207.09746 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)" pathLength="1"/><path class="ies-trace" d="M 375.478616 204.888976 C 380.921512 205.597727 386.278261 203.072067 389.563577 200.863583 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)" pathLength="1"/><path class="ies-trace" d="M 395.233586 218.946526 C 399.231569 216.170258 401.271676 210.104758 401.385233 206.220332 " transform="matrix(0.997573, 0, 0, -0.997573, 0.655197, 279.637875)" pathLength="1"/><path class="ies-arrowhead" d="M 371.09375 71.96875 L 370.582031 75.585938 L 367.8125 73.523438 Z M 371.09375 71.96875 "/><path class="ies-arrowhead" d="M 390.546875 80.222656 L 386.929688 79.855469 L 388.851562 77.199219 Z M 390.546875 80.222656 "/><path class="ies-arrowhead" d="M 401.09375 75.839844 L 399.398438 72.703125 L 402.792969 72.703125 Z M 401.09375 75.839844 "/><ellipse class="ies-contact-ring" cx="396.4" cy="83.4" rx="5.3" ry="2.4"/></g>
+            </svg>
+          </span>
+        </a>
+        <figcaption>
+          <span>Human sensorimotor control inspires EvoTac-VLA to read recent contact history and anticipate the effects of its next movement.</span>
+          <button type="button" class="ies-toggle" aria-controls="ies-diagram" hidden>Pause animation</button>
+        </figcaption>
+      </figure>
+      <article class="idea-ies">
+        <h3>What the policy needs to know</h3>
+        <div class="idea-context">
+          <div class="idea-history">
+            <h4>How did contact get here?</h4>
+            <p>Similar tactile deformations can occur while force is loading or unloading. <strong>TDUE</strong> learns to distinguish these trends from recent tactile frames, with supervision from 3D force and its change.</p>
+          </div>
+          <div class="idea-foresight">
+            <h4>What will the next action do?</h4>
+            <p>A purely reactive correction can arrive after the object has slipped or jammed. <strong>PAE</strong> learns visual and tactile foresight inside the action expert, where action tokens can read it during denoising.</p>
+          </div>
+        </div>
+        <a class="idea-architecture" href="#method">Explore the architecture</a>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="method"><div class="section-head"><p class="eyebrow chapter-label">Method</p><h2>EvoTac-VLA Architecture</h2><p class="section-intro">Four experts share attention. Three encode vision and language, current touch, and contact history. The predictive action expert uses this context and its visual and tactile foresight to generate actions.</p></div><div class="pipeline-player" id="pipeline-player" data-step="overview" data-training="true" data-highlights="true" data-playing="false">
+<div class="pipeline-views" role="group" aria-label="Architecture views"><button data-method="full" aria-pressed="true">Full architecture</button><button data-method="pae" aria-pressed="false">Future · PAE</button><button data-method="tdue" aria-pressed="false">History · TDUE</button></div>
+<div class="pipeline-toolbar"><div><span class="pipeline-kicker">INSIDE EVOTAC-VLA</span><span class="pipeline-context">Original figure · Animated highlights</span></div><div class="pipeline-overlay-options"><button type="button" id="pipeline-overlays" aria-pressed="true">Highlights on</button><label class="training-toggle"><input id="pipeline-training" type="checkbox" checked><span class="toggle-track" aria-hidden="true"></span><span>Link training-only parts</span></label></div></div>
+<div class="pipeline-viewport" tabindex="0" role="region" aria-label="Animated architecture. On small screens, scroll horizontally to explore all four experts."><div class="original-pipeline-figure"><img class="original-pipeline-image" src="assets/pipeline/original-architecture.png" width="1614" height="606" alt="Original EvoTac-VLA architecture. The Multi-Expert Transformer shared-attention bar crosses all four experts, with the original labels, typography, token positions, and connections preserved."><svg class="original-pipeline-overlay" viewBox="0 0 1614 606" aria-hidden="true">
+<defs>
+<filter id="pipeline-feather" x="0" y="0" width="1614" height="606" filterUnits="userSpaceOnUse">
+  <feGaussianBlur stdDeviation="10"/>
+</filter>
+<mask id="pipeline-spotlight" class="spotlight-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1614" height="606">
+<rect class="mask-base" width="1614" height="606"/>
+<g class="spotlight-cutouts" filter="url(#pipeline-feather)">
+<rect x="17" y="151" width="1542" height="57" rx="20"/>
+<g class="spotlight-observations"><rect x="28" y="130" width="340" height="458" rx="24"/><rect x="386" y="130" width="230" height="458" rx="24"/></g>
+<g class="spotlight-history"><rect x="618" y="115" width="354" height="477" rx="22"/></g>
+<g class="spotlight-foresight"><path d="M1000 213 H1490 V248 H1302 Q1290 248 1290 260 V397 Q1290 414 1273 414 H1017 Q1000 414 1000 397 Z"/></g>
+<g class="spotlight-action"><rect x="985" y="211" width="555" height="374" rx="20"/><rect x="1339" y="15" width="209" height="117" rx="15"/></g>
+<g class="spotlight-training-tdue"><rect x="594" y="5" width="400" height="142" rx="18"/></g><g class="spotlight-training-pae"><rect x="990" y="9" width="337" height="126" rx="14"/></g>
+</g></mask></defs>
+<rect class="spotlight-veil" width="1614" height="606" mask="url(#pipeline-spotlight)"/>
+
+<g class="overlay-observations"><rect class="expert-highlight vision-highlight" x="37" y="211" width="323" height="116" rx="20"/><rect class="expert-highlight touch-highlight" x="394" y="211" width="214" height="116" rx="20"/><rect class="region-highlight vision-highlight" x="36" y="389" width="324" height="192" rx="20"/><rect class="region-highlight touch-highlight" x="394" y="389" width="214" height="192" rx="20"/><rect class="token-highlight" style="--token:0;--token-color:#9179b6" x="97" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#9179b6" x="152" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:2;--token-color:#9179b6" x="207" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:3;--token-color:#9179b6" x="263" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:0;--token-color:#6f9e7e" x="399" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#6f9e7e" x="455" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:2;--token-color:#6f9e7e" x="510" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:3;--token-color:#6f9e7e" x="565" y="340" width="38" height="38" rx="5"/></g>
+<g class="overlay-history"><rect class="region-highlight history-highlight" x="628" y="389" width="330" height="192" rx="20"/><rect class="expert-highlight history-highlight" x="627" y="211" width="334" height="116" rx="20"/><rect class="token-highlight" style="--token:0;--token-color:#d3a049" x="692" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#d3a049" x="747" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:2;--token-color:#d3a049" x="803" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:3;--token-color:#d3a049" x="858" y="340" width="38" height="38" rx="5"/></g>
+<g class="overlay-foresight"><rect class="region-highlight foresight-highlight" x="1033" y="256" width="175" height="63" rx="10"/><rect class="token-highlight" style="--token:0;--token-color:#70cec4" x="1023" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#70cec4" x="1078" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:0;--token-color:#ef986f" x="1134" y="340" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#ef986f" x="1189" y="340" width="38" height="38" rx="5"/></g>
+<g class="overlay-readout"><path class="original-path readout-path" d="M1210 265H1284"/><circle class="flow-particle readout-particle" r="6"/><circle class="blocked-highlight" cx="1253" cy="294" r="15"/></g>
+<g class="overlay-action"><rect class="region-highlight action-highlight" x="1294" y="255" width="176" height="62" rx="10"/><path class="original-path proprio-path" d="M1378 494H1524V282H1471"/><circle class="flow-particle proprio-particle" r="7"/><rect class="token-highlight" style="--token:0;--token-color:#73b1e0" x="1290" y="339" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#73b1e0" x="1345" y="339" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:2;--token-color:#73b1e0" x="1401" y="339" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:3;--token-color:#73b1e0" x="1456" y="339" width="38" height="38" rx="5"/><rect class="token-highlight" style="--token:0;--token-color:#73b1e0" x="1357" y="100" width="23" height="23" rx="5"/><rect class="token-highlight" style="--token:1;--token-color:#73b1e0" x="1390" y="100" width="23" height="23" rx="5"/><rect class="token-highlight" style="--token:2;--token-color:#73b1e0" x="1424" y="100" width="23" height="23" rx="5"/><rect class="token-highlight" style="--token:3;--token-color:#73b1e0" x="1459" y="100" width="23" height="23" rx="5"/></g>
+<g class="overlay-training-tdue"><rect class="training-highlight training-force" x="606" y="18" width="375" height="57" rx="11"/><path class="original-path training-force" d="M794 124V86"/><circle class="flow-particle force-particle" r="6"/></g>
+<g class="overlay-training-pae"><rect class="training-highlight training-vision" x="1000" y="17" width="149" height="58" rx="10"/><rect class="training-highlight training-touch" x="1170" y="17" width="149" height="58" rx="10"/><path class="original-path training-vision" d="M1074 126V87"/><path class="original-path training-touch" d="M1243 126V87"/><circle class="flow-particle vision-training-particle" r="6"/><circle class="flow-particle touch-training-particle" r="6"/><rect class="token-highlight" style="--token:0;--token-color:#159f94" x="1001" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:1;--token-color:#159f94" x="1034" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:2;--token-color:#159f94" x="1086" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:3;--token-color:#159f94" x="1120" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:0;--token-color:#ef713b" x="1170" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:1;--token-color:#ef713b" x="1203" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:2;--token-color:#ef713b" x="1255" y="100" width="23" height="23" rx="4"/><rect class="token-highlight" style="--token:3;--token-color:#ef713b" x="1290" y="100" width="23" height="23" rx="4"/></g>
+</svg></div></div>
+<p class="pipeline-pan-hint">Select a stage for a closer view.</p><p class="pipeline-pan-hint pipeline-stage-hint">Swipe across the diagram to explore all four experts.</p>
+<div class="pipeline-controls"><div class="playback-buttons"><button id="pipeline-play" type="button" aria-label="Play architecture animation"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="play-icon" d="M7 4l9 6-9 6z"/><path class="pause-icon" d="M5 4h3v12H5zM12 4h3v12h-3z"/></svg><span>Play</span></button><button id="pipeline-replay" type="button" aria-label="Replay architecture animation">Replay</button></div><label class="pipeline-scrub"><span class="sr-only">Animation progress</span><input id="pipeline-progress" type="range" min="0" max="1000" value="0"><span id="pipeline-time">0:00 / 0:10</span></label><button id="pipeline-source" class="text-button" data-image="assets/pipeline/original-architecture.png" data-caption="Original architecture supplied by the authors, with its original layout and typography.">Original diagram ⊕</button></div>
+<div class="pipeline-steps" role="group" aria-label="Explore architecture stages"><button data-pipeline-step="0" aria-pressed="false"><span class="step-line"></span>Encode observations</button><button data-pipeline-step="1" aria-pressed="false"><span class="step-line"></span>Read contact history</button><button data-pipeline-step="2" aria-pressed="false"><span class="step-line"></span>Evolve foresight</button><button data-pipeline-step="3" aria-pressed="false"><span class="step-line"></span>Guide action</button></div>
+<div class="pipeline-caption" aria-live="polite" aria-atomic="true"><span id="pipeline-stage-label">FULL ARCHITECTURE</span><p id="pipeline-caption-text">Explore the four stages of the architecture in a 10-second walkthrough.</p><p id="pipeline-training-note" class="pipeline-training-note" hidden></p></div><p class="pipeline-disclaimer">Animation highlights explain information flow on the original figure. They do not represent separate execution stages or measured timing.</p>
+</div></section>
+<section class="section results-section" id="results"><div class="wrap"><div class="section-head split-head"><div><p class="eyebrow chapter-label">Results</p><h2>Manipulation success</h2></div></div><div class="benchmark-tabs score-selector" role="group" aria-label="Choose benchmark"><button data-benchmark="univtac" class="active" aria-pressed="true"><span>UniVTAC</span><strong>83.50<small>%</small></strong></button><button data-benchmark="openvitac" aria-pressed="false"><span>OpenViTac</span><strong>70.16<small>%</small></strong></button><button data-benchmark="real" aria-pressed="false"><span>Real-world robot</span><strong>77.3<small>%</small></strong></button></div><div class="results-panel"><div class="results-summary">
+  <figure class="benchmark-scene">
+    <img id="benchmark-photo" src="assets/univtac-key-extraction.webp" alt="Robot gripper drawing the key from its purple fixture" loading="lazy" width="1920" height="1038">
+  </figure>
+  <div class="benchmark-brief">
+    <h3 class="benchmark-title" id="benchmark-label">UniVTAC</h3>
+    <p class="protocol" id="protocol"></p>
+    <a class="results-breakdown-link" href="#task-level-results">View task-level results <span aria-hidden="true">↗</span></a>
+  </div>
+</div>
+<div class="chart-area">
+  <div class="chart-top"><h3>Method ranking</h3><span>Average success rate (%)</span></div>
+  <div class="bars" id="benchmark-bars" aria-live="polite"></div>
+  <div class="axis"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+</div></div><details class="results-details" id="task-level-results"><summary>Explore task-level results <span>+</span></summary><div class="table-scroll" id="results-table"></div></details></div></section>
+<section class="section wrap" id="contact"><div class="section-head"><p class="eyebrow chapter-label">In action</p><h2>How the gripper responds to contact</h2></div><article class="case-study"><div class="case-heading"><div><span class="small-label">SIMULATION · PULL-OUT KEY</span><h3>Re-centering before extraction</h3></div><p>Select a stage to compare the two methods. In each frame, the right column shows the marker patterns on the left (L) and right (R) fingertips.</p></div><div class="key-explorer">
+<div class="key-timeline" role="group" aria-label="Key extraction timeline">
+  <button type="button" data-stage="0" aria-pressed="false" aria-controls="key-frames"><small>T1</small>Grasp</button>
+  <button type="button" data-stage="1" aria-pressed="false" aria-controls="key-frames"><small>T2</small>Reach stop</button>
+  <button type="button" data-stage="2" aria-pressed="true" aria-controls="key-frames"><small>T3</small>Adjust grip</button>
+  <button type="button" data-stage="3" aria-pressed="false" aria-controls="key-frames"><small>T4</small>Extract</button>
+</div>
+<div class="key-comparison" id="key-frames" role="group" aria-label="Pull-out Key trial comparison">
+  <figure><img id="key-ftp-image" src="assets/key-stages/ftp1-3.webp" alt="FTP-1 at the rotational stop, with left and right fingertip views" width="1600" height="919" loading="lazy"><figcaption><strong>FTP-1</strong><span id="key-ftp-note">Keeps twisting as it pulls. Shear builds at the fingertips.</span></figcaption></figure>
+  <figure><img id="key-evo-image" src="assets/key-stages/evotac-3.webp" alt="EvoTac-VLA at the rotational stop, with left and right fingertip views" width="1600" height="919" loading="lazy"><figcaption><strong>EvoTac-VLA</strong><span id="key-evo-note">Re-centers before pulling, relieving shear at the fingertips.</span></figcaption></figure>
+</div>
+<div class="key-narrative"><div aria-live="polite"><h4 id="stage-title">Contact transition</h4><p id="stage-copy">Compare the right fingertip (R) across T2 and T3 to see how the marker pattern changes as each gripper responds to the stop.</p></div><div class="key-study-actions"><button class="text-button" data-image="assets/key-comparison.webp?v=14" data-caption="Full Pull-out Key qualitative comparison from the paper.">View the complete sequence ⊕</button></div></div></div></article><article class="wipe-study" id="wipe-board" aria-labelledby="wipe-title">
+<header class="case-heading">
+  <div><span class="small-label">Real world · Wipe Board</span><h3 id="wipe-title">Keeping the eraser in contact</h3></div>
+  <p>In the close-ups on the right, a gap opens under the eraser with FTP-1, while EvoTac-VLA keeps the eraser flat against the board.</p>
+</header>
+<button class="image-zoom wipe-figure" data-image="assets/wipe-comparison.webp?v=17" data-caption="Wipe Board at 0, 1.5 and 3 seconds. The final close-ups show a visible gap for FTP-1 and flush contact for EvoTac-VLA."><img src="assets/wipe-comparison.webp?v=17" width="3055" height="1329" alt="Three-stage Wipe Board comparison: FTP-1 lifts off; EvoTac-VLA maintains flush contact" loading="lazy"><span class="zoom-label">Compare sequences ⊕</span></button></article></section>
+<section class="section demo-section" id="real-world-demos" data-demo-group="real-world">
+  <div class="wrap" id="simulation-demos">
+    <div class="section-head">
+      <p class="eyebrow chapter-label">Videos</p>
+      <h2>Robot demonstrations</h2>
+    </div>
+    <div class="demo-shell">
+      <div class="demo-picker">
+        <div class="demo-benchmarks" role="group" aria-label="Benchmark">
+          <button type="button" data-demo-benchmark="univtac" aria-pressed="false">UniVTAC</button>
+          <button type="button" data-demo-benchmark="openvitac" aria-pressed="false">OpenViTac</button>
+          <button type="button" data-demo-benchmark="real-world" aria-pressed="true">Real world</button>
+        </div>
+        <div id="demo-tasks" class="demo-tasks" role="group" aria-label="Task"></div>
+      </div>
+      <div class="demo-player">
+        <h3 id="demo-player-title" aria-live="polite">Grasp Chip · Trial 1</h3>
+        <div class="demo-frame">
+          <img class="demo-still" loading="lazy" width="912" height="684" src="assets/demos/real-world/grasp-chip/trial-1.jpg?v=20" alt="Grasp Chip · Trial 1">
+        </div>
+        <div class="demo-view-options">
+          <div class="demo-playback">
+            <button type="button" id="demo-motion">Show still</button>
+            <div class="demo-speed" role="group" aria-label="Animation playback speed">
+              <button type="button" data-demo-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-demo-speed="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+          <a id="demo-original" href="assets/demos/real-world/grasp-chip/trial-1.mp4?v=20" target="_blank" rel="noopener">Open MP4</a>
+        </div>
+        <div class="demo-runs" role="group" aria-label="Trials"></div>
+        <p id="demo-status" class="demo-status" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section ablation-section" id="ablations"><div class="wrap"><div class="section-head split-head"><div><p class="eyebrow chapter-label">Ablations</p><h2>History and foresight.<br>Stronger together.</h2></div><p>Controlled ablations on UniVTAC examine<br>the contribution of each design choice.</p></div><div class="ablation-layout"><div class="ablation-questions" role="group" aria-label="Choose ablation study"><button class="active" data-ablation="components" aria-pressed="true">Do both experts contribute?<span>PAE + TDUE</span></button><button data-ablation="modalities" aria-pressed="false">Does touch add to vision?<span>Foresight modalities</span></button><button data-ablation="information" aria-pressed="false">Does temporal information matter?<span>Full architecture retained</span></button><button data-ablation="direction" aria-pressed="false">How should foresight guide action?<span>Attention direction</span></button></div><div class="ablation-content"><span class="small-label">UNIVTAC · AVERAGE SUCCESS RATE (%)</span><div id="ablation-bars" class="bars" aria-live="polite"></div><p id="ablation-insight">Removing either expert reduces success. The full model combines future interaction foresight with historical contact dynamics.</p><span class="source-note" id="ablation-source">Source: manuscript, Table 4.</span></div></div></div></section>
+</main>
+<footer><div class="wrap footer-content"><a class="brand" href="#top"><img class="wordmark" src="assets/evotac-wordmark.png" alt="EvoTac-VLA" width="612" height="122"></a><p>Learning the evolution of touch.</p><a href="#top">Back to top</a></div></footer>
+<dialog id="lightbox" aria-label="Enlarged research figure"><button id="close-lightbox" aria-label="Close enlarged figure">×</button><img id="lightbox-image" alt=""><p id="lightbox-caption"></p></dialog>
+</body></html>
