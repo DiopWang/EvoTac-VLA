@@ -82,8 +82,14 @@ document.querySelectorAll('[data-stage]').forEach(button => {
     const index = Number(button.dataset.stage);
     const stage = stages[index];
     setActive('[data-stage]', button);
-    $('key-ftp-image').src = `assets/key-stages/ftp1-${index + 1}.webp`;
-    $('key-evo-image').src = `assets/key-stages/evotac-${index + 1}.webp`;
+    for (const [id, method] of [['key-ftp-image', 'ftp1'], ['key-evo-image', 'evotac']]) {
+      const img = $(id);
+      const stem = method + '-' + (index + 1);
+      const original = 'assets/key-stages/' + stem + '.webp';
+      const previews = [448, 640, 1120].map(width => `assets/previews/${stem}-${width}.webp ${width}w`);
+      img.srcset = [...previews, original + ' 1600w'].join(', ');
+      img.src = original;
+    }
     $('key-ftp-image').alt = `FTP-1 during ${stage.title.toLowerCase()}, with left and right fingertip views`;
     $('key-evo-image').alt = `EvoTac-VLA during ${stage.title.toLowerCase()}, with left and right fingertip views`;
     $('key-ftp-note').textContent = stage.ftp;
@@ -95,7 +101,26 @@ document.querySelectorAll('[data-stage]').forEach(button => {
 function renderAblation(key){const d=ablations[key];$('ablation-bars').innerHTML=d.rows.map((r,i)=>barHTML(r[0],r[1],2,i===d.rows.length-1)).join('');$('ablation-insight').textContent=d.insight;$('ablation-source').textContent=`Source: manuscript, ${d.source}.`}
 document.querySelectorAll('[data-ablation]').forEach(b=>b.addEventListener('click',()=>{setActive('[data-ablation]',b);renderAblation(b.dataset.ablation)}));
 let previousFocus;
-document.querySelectorAll('[data-image]').forEach(b=>b.addEventListener('click',()=>{previousFocus=b;$('lightbox-image').src=b.dataset.image;$('lightbox-image').alt=b.dataset.caption;$('lightbox-caption').textContent=b.dataset.caption;$('lightbox').showModal()}));
+document.querySelectorAll('[data-image]').forEach(button => button.addEventListener('click', () => {
+  previousFocus = button;
+  const image = $('lightbox-image');
+  const original = $('lightbox-original');
+  if (button.dataset.previewSet) {
+    image.sizes = '(min-width: 1474px) 1352px, 95vw';
+    image.srcset = button.dataset.previewSet;
+    original.href = button.dataset.image;
+    original.hidden = false;
+  } else {
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+    original.hidden = true;
+    original.removeAttribute('href');
+  }
+  image.src = button.dataset.image;
+  image.alt = button.dataset.caption;
+  $('lightbox-caption').textContent = button.dataset.caption;
+  $('lightbox').showModal();
+}));
 $('close-lightbox').addEventListener('click',()=>$('lightbox').close());$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').close()});$('lightbox').addEventListener('close',()=>previousFocus?.focus());
 renderBenchmark('univtac');renderAblation('components');
 const benchmarkBars = $('benchmark-bars');
