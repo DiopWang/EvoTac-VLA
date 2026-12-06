@@ -494,15 +494,81 @@ let speed = 1;
 let motion = !motionPreference.matches;
 let visible = false;
 let loopImage;
+let activeMedia;
 
-function syncLoop() {
+// AVIF sequences store their playback clocks in the movie and media headers.
+// Changing both timescales leaves every compressed frame and its order intact.
+function doubleSpeedBlob(buffer) {
+  const view = new DataView(buffer);
+  const clockOffsets = [];
+  function readBoxes(start, end) {
+    for (let pos = start; pos < end;) {
+      const size = view.getUint32(pos);
+      const type = String.fromCharCode(...new Uint8Array(buffer, pos + 4, 4));
+      if (size < 8 || pos + size > end) throw new Error('Invalid animation box');
+      if (type === 'moov' || type === 'trak' || type === 'mdia') {
+        readBoxes(pos + 8, pos + size);
+      } else if (type === 'mvhd' || type === 'mdhd') {
+        clockOffsets.push(pos + (view.getUint8(pos + 8) === 1 ? 28 : 20));
+      }
+      pos += size;
+    }
+  }
+  readBoxes(0, buffer.byteLength);
+  if (clockOffsets.length < 2) throw new Error('Missing animation timing');
+  const headerSize = Math.max(...clockOffsets) + 4;
+  const header = new DataView(buffer.slice(0, headerSize));
+  for (const offset of clockOffsets) header.setUint32(offset, view.getUint32(offset) * 2);
+  return new Blob([header, new Uint8Array(buffer, headerSize)], {type: 'image/avif'});
+}
+
+async function readAnimation(source, signal) {
+  if (gallery.hasAttribute('data-portable-animations')) {
+    // A classic script can load a local asset when file URLs disallow fetch.
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = source.split('?')[0] + '.js';
+      script.accept = encoded => resolve(Uint8Array.from(atob(encoded), c => c.charCodeAt(0)).buffer);
+      script.onload = () => script.remove();
+      script.onerror = () => { script.remove(); reject(new Error('Animation unavailable')); };
+      document.head.append(script);
+    });
+  }
+  const response = await fetch(source, {signal});
+  if (!response.ok) throw new Error('Animation unavailable');
+  return response.arrayBuffer();
+}
+
+function releaseMedia() {
+  if (!activeMedia) return;
+  activeMedia.controller.abort();
+  for (const url of activeMedia.urls.values()) URL.revokeObjectURL(url);
+  activeMedia = null;
+}
+
+async function animationURL(clip, rate) {
+  const source = clip.src.replace(/\.mp4(?=\?|$)/, '.avif');
+  if (activeMedia?.source !== source) {
+    releaseMedia();
+    const controller = new AbortController();
+    activeMedia = {source, clip, controller, bytes: readAnimation(source, controller.signal), urls: new Map()};
+  }
+  const media = activeMedia;
+  const bytes = await media.bytes;
+  if (media !== activeMedia) throw new Error('Trial changed');
+  if (!media.urls.has(rate)) {
+    const blob = rate === 1 ? new Blob([bytes], {type: 'image/avif'}) : doubleSpeedBlob(bytes);
+    media.urls.set(rate, URL.createObjectURL(blob));
+  }
+  return media.urls.get(rate);
+}
+
+async function syncLoop() {
   const clip = task.clips[run];
-  const baseSrc = clip.src.replace(/\.mp4(?=\?|$)/, '.avif');
-  const src = speed === 2 ? baseSrc.replace(/\.avif(?=\?|$)/, '-fast.avif') : baseSrc;
-  if (clip.src.endsWith('.avif')) original.href = src;
   motionButton.textContent = motion ? 'Show still' : 'Play loop';
   const shouldPlay = visible && motion && !document.hidden;
-  if (shouldPlay && loopImage?.getAttribute('src') === src) return;
+  if (clip.src.endsWith('.avif')) original.href = activeMedia?.urls.get(speed) || clip.src;
+  if (shouldPlay && loopImage?.dataset.clip === clip.src && Number(loopImage.dataset.speed) === speed) return;
   loopImage?.remove();
   loopImage = null;
   if (!shouldPlay) return;
@@ -510,22 +576,42 @@ function syncLoop() {
   const image = new Image();
   loopImage = image;
   image.className = 'demo-loop';
+  image.dataset.clip = clip.src;
+  image.dataset.speed = speed;
   image.alt = '';
-  image.onload = () => {
-    if (loopImage === image) frame.append(image);
-  };
-  image.onerror = () => {
+  image.onload = () => { if (loopImage === image) frame.append(image); };
+  function failed() {
     if (loopImage !== image) return;
-    status.textContent = 'The loop could not load. Use the media link to open this trial.';
+    releaseMedia();
+    status.textContent = 'The animation could not load. Select Play loop to retry.';
     motion = false;
     syncLoop();
-  };
-  image.src = src;
+  }
+  image.onerror = failed;
+  try {
+    const url = await animationURL(clip, speed);
+    if (loopImage !== image) return;
+    image.src = url;
+    if (clip.src.endsWith('.avif')) original.href = url;
+  } catch { failed(); }
 }
+
+original.addEventListener('click', async event => {
+  const clip = task.clips[run];
+  if (!clip.src.endsWith('.avif') || original.href.startsWith('blob:')) return;
+  if (speed === 1 && !gallery.hasAttribute('data-portable-animations')) return;
+  event.preventDefault();
+  const tab = window.open('about:blank', '_blank');
+  if (!tab) return;
+  tab.opener = null;
+  try { tab.location.replace(await animationURL(clip, speed)); }
+  catch { tab.close(); status.textContent = 'The animation could not be opened.'; }
+});
 
 function setRun(index) {
   run = index;
   const clip = task.clips[run];
+  if (activeMedia && activeMedia.clip !== clip) releaseMedia();
   const title = `${task.label} · Trial ${run + 1}`;
 
   still.width = clip.width;
