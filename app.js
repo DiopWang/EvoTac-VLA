@@ -1,3 +1,22 @@
+// Start the two large research figures near their sections, including direct anchor visits.
+const researchFigures = document.querySelectorAll('img[data-figure-src]');
+const loadResearchFigure = image => {
+  image.src = image.dataset.figureSrc;
+  image.style.removeProperty('visibility');
+};
+if ('IntersectionObserver' in window) {
+  const nearFigure = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      loadResearchFigure(entry.target);
+      nearFigure.unobserve(entry.target);
+    }
+  }, {rootMargin: '240px 0px'});
+  researchFigures.forEach(image => nearFigure.observe(image));
+} else {
+  researchFigures.forEach(loadResearchFigure);
+}
+
 const benchmarks = {
  real: {name:'Real-world robot',avg:'77.3',gain:'25.3',protocol:'30 evaluation trials per task. RealMan RM65-B with Xense G1-WS sensors; wrist-camera visual input. 50 demonstrations per task.',tasks:['Lift Bottle','Wipe Board','Toaster Button','Grasp Chip','Insert Tube'],rows:[['ACT',3.3,0,3.3,6.7,6.7,4.0],['π0.5',50,30,76.7,40,50,49.3],['DreamTacVLA',40,23.3,43.3,16.7,56.7,36.0],['SimpleTouch',63.3,30,66.7,26.7,50,47.3],['N0-VTLA',66.7,70,60,23.3,63.3,56.7],['FTP-1',46.7,33.3,83.3,33.3,63.3,52.0],['EvoTac-VLA',76.7,86.7,100,50,73.3,77.3]],decimals:1},
  univtac:{name:'UniVTAC',avg:'83.50',gain:'16.83',protocol:'100 evaluation episodes per task. Simulated GelSight Mini sensors; single-task training. Public baseline results follow the manuscript protocol.',tasks:['Lift Bottle','Pull-out Key','Lift Can','Put Bottle','Insert Hole','Insert Tube'],rows:[['VITaL',72,47,8,32,25,34,36.33],['UniVTAC-ACT',71,46,29,31,25,56,43.00],['π0.5',97,38,72,16,31,41,49.17],['Tactile-VLA',97,32,15,10,41,56,41.83],['TacForcing',90,48,63,43,69,79,65.33],['TF²-Steering',98,34,60,44,94,80,68.33],['SimpleTouch',100,62,68,50,58,88,71.00],['FTP-1',97,48,65,47,64,79,66.67],['EvoTac-VLA',100,95,69,57,91,89,83.50]],decimals:2},
