@@ -1,124 +1,97 @@
 (() => {
-  const cover = document.querySelector('.project-cover');
-  const tiles = [...cover.querySelectorAll('.cover-tile')];
+  const wall = document.querySelector('.cover-scenes');
+  const video = wall.querySelector('video');
+  const poster = wall.querySelector('img');
+  const canvas = wall.querySelector('canvas');
+  const context = canvas.getContext('2d', {alpha: false});
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const narrow = matchMedia('(max-width: 700px)');
-  const smallSupported = !!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
-  const canStream = location.protocol !== 'file:' && typeof ReadableStream !== 'undefined';
-  const packs = {"base-posters":[["base-posters-1.bin",[2,6,14,15,21,19,4,23,9,12,8]]],"base-small":[["base-small-1.bin",[6,2,12]],["base-small-2.bin",[4,21,23,15,9,19]],["base-small-3.bin",[14,8]],["base-small-4.bin",[0]]],"base-native":[["base-native-1.bin",[6,2]],["base-native-2.bin",[21,4,12]],["base-native-3.bin",[15,23,19]],["base-native-4.bin",[9,14]],["base-native-5.bin",[8]],["base-native-6.bin",[0]]],"wide-posters":[["wide-posters-1.bin",[5,3,16,1,20,13,7,17,22,18,10,11]]],"wide-small":[["wide-small-1.bin",[20,3,1,5,16]],["wide-small-2.bin",[13,17,11,7,18]],["wide-small-3.bin",[10]],["wide-small-4.bin",[22]]],"wide-native":[["wide-native-1.bin",[20,1]],["wide-native-2.bin",[3,16,13,5]],["wide-native-3.bin",[17,11,7]],["wide-native-4.bin",[18]],["wide-native-5.bin",[10]],["wide-native-6.bin",[22]]]};
-  const assets = new Map();
-  const running = new Set();
-  const finished = new Set();
-  let visible = false;
+  // Same source order and crop anchors as the individual trial tiles.
+  const mobileCells = [0, 2, 4, 6, 8, 9, 12, 14, 15, 19, 21, 23];
+  const anchors = new Map([[0,[.68,.60]], [17,[.68,.60]], [4,[1,.57]], [6,[.60,.58]], [15,[.78,.62]]]);
+  let inView = false;
+  let layout;
+  let frame = null;
 
-  function smallEnough() {
-    const tile = tiles[0];
-    return smallSupported && Math.max(tile.clientWidth, tile.clientHeight * 4 / 3) * devicePixelRatio <= 320;
-  }
-
-  function originalPath(tile, type) {
-    if (type === 'posters') return tile.dataset.poster;
-    if (type === 'small' && tile.dataset.small) return tile.dataset.small;
-    return tile.dataset.src;
-  }
-
-  // Each record contains a tile index, a four-byte length and the intact media file.
-  async function streamPack(name, type, indices) {
-    const response = await fetch('assets/cover-packs/' + name);
-    if (!response.ok || !response.body) throw Error('Cover media unavailable');
-    const reader = response.body.getReader();
-    let buffer = new Uint8Array(0);
-    const expected = new Set(indices);
-    for (;;) {
-      const {value, done} = await reader.read();
-      if (done) break;
-      const next = new Uint8Array(buffer.length + value.length);
-      next.set(buffer);
-      next.set(value, buffer.length);
-      buffer = next;
-      while (buffer.length >= 5) {
-        const index = buffer[0];
-        const size = new DataView(buffer.buffer, buffer.byteOffset + 1).getUint32(0);
-        if (!expected.has(index) || !size || size > 1024 * 1024) throw Error('Invalid cover record');
-        if (buffer.length < size + 5) break;
-        const tile = tiles[index];
-        const path = originalPath(tile, type);
-        const mime = type === 'posters' ? 'image/jpeg' : tile.tagName === 'IMG' ? 'image/avif' : path.endsWith('.webm') ? 'video/webm' : 'video/mp4';
-        if (!assets.has(path)) assets.set(path, URL.createObjectURL(new Blob([buffer.subarray(5, 5 + size)], {type: mime})));
-        expected.delete(index);
-        buffer = buffer.subarray(size + 5);
-        sync();
-      }
+  function paint(source) {
+    if (!context) return;
+    const small = narrow.matches;
+    const cols = small ? 2 : 6;
+    const rows = small ? 6 : 4;
+    const sw = source === video ? video.videoWidth : poster.naturalWidth;
+    const sh = source === video ? video.videoHeight : poster.naturalHeight;
+    if (!sw || !sh || (sw > sh) === small) return;
+    const w = wall.clientWidth, h = wall.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.round(w * ratio), ch = Math.round(h * ratio);
+    if (canvas.width !== cw || canvas.height !== ch) {
+      canvas.width = cw;
+      canvas.height = ch;
     }
-    if (buffer.length || expected.size) throw Error('Incomplete cover media');
+    context.setTransform(cw / w, 0, 0, ch / h, 0, 0);
+    context.fillStyle = '#0b2035';
+    context.fillRect(0, 0, w, h);
+    const gap = 3, dw = (w - gap * (cols - 1)) / cols, dh = (h - gap * (rows - 1)) / rows;
+    const tw = sw / cols, th = sh / rows;
+    const scale = Math.max(dw / tw, dh / th);
+    const cropW = dw / scale, cropH = dh / scale;
+    for (let i = 0; i < cols * rows; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const [x,y] = anchors.get(small ? mobileCells[i] : i) || [.5,.5];
+      context.drawImage(source, col * tw + (tw - cropW) * x, row * th + (th - cropH) * y,
+        cropW, cropH, col * (dw + gap), row * (dh + gap), dw, dh);
+    }
+    canvas.hidden = false;
   }
 
-  function requestGroup(group, type) {
-    const key = group + '-' + type;
-    if (running.has(key)) return;
-    const next = packs[key].find(([name]) => !finished.has(name));
-    if (!next) return;
-    const [name, indices] = next;
-    running.add(key);
-    streamPack(name, type, indices).catch(() => {
-      for (const i of indices) {
-        const path = originalPath(tiles[i], type);
-        if (!assets.has(path)) assets.set(path, path);
-      }
-    }).finally(() => {
-      finished.add(name);
-      running.delete(key);
-      sync();
-    });
+  function cancelFrame() {
+    if (frame === null) return;
+    if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(frame);
+    else cancelAnimationFrame(frame);
+    frame = null;
+  }
+
+  function drawNext() {
+    frame = null;
+    if (video.paused || !inView || document.hidden || reduced.matches) return;
+    if (video.readyState >= 2) paint(video);
+    frame = video.requestVideoFrameCallback ? video.requestVideoFrameCallback(drawNext) : requestAnimationFrame(drawNext);
+  }
+
+  function loadMovie() {
+    video.src = 'assets/cover-wall/' + layout + '.mp4';
   }
 
   function sync() {
-    const animate = visible && !document.hidden && !reduced.matches;
-    const type = smallEnough() ? 'small' : 'native';
-    if (canStream && visible && !document.hidden) {
-      for (const group of narrow.matches ? ['base'] : ['base', 'wide']) {
-        requestGroup(group, 'posters');
-        if (animate) requestGroup(group, type);
-      }
+    const next = narrow.matches ? 'mobile' : 'desktop';
+    if (layout !== next) {
+      layout = next;
+      cancelFrame();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      canvas.hidden = true;
     }
-    for (const tile of tiles) {
-      const shown = !narrow.matches || !tile.classList.contains('cover-wide');
-      const path = originalPath(tile, type);
-      const media = canStream ? assets.get(path) : path;
-      if (tile.tagName === 'IMG') {
-        const url = animate && media ? media : tile.dataset.still;
-        if (tile.getAttribute('src') !== url) tile.src = url;
-        continue;
-      }
-      if (shown && !tile.poster) {
-        const poster = canStream ? assets.get(tile.dataset.poster) : tile.dataset.poster;
-        if (poster) tile.poster = poster;
-      }
-      if (!animate || !shown) {
-        if (!tile.paused) tile.pause();
-      } else if (media) {
-        const playable = tile.dataset.failed === path ? tile.dataset.src : media;
-        if (tile.getAttribute('src') !== playable) tile.src = playable;
-        if (tile.paused) tile.play().catch(() => {});
-      }
+    if (!inView || document.hidden || reduced.matches) {
+      video.pause();
+      cancelFrame();
+      if (reduced.matches) paint(poster);
+      return;
     }
+    if (!video.hasAttribute('src')) loadMovie();
+    if (video.paused) video.play().catch(() => {});
   }
-  for (const tile of tiles.filter(tile => tile.tagName === 'VIDEO')) {
-    tile.addEventListener('error', () => {
-      const path = originalPath(tile, smallEnough() ? 'small' : 'native');
-      if (tile.dataset.failed === path) return;
-      tile.dataset.failed = path;
-      tile.src = tile.dataset.src;
-      if (visible && !document.hidden && !reduced.matches) tile.play().catch(() => {});
-    });
-  }
-  reduced.addEventListener('change', sync);
+
+  video.addEventListener('playing', () => { cancelFrame(); drawNext(); });
+  video.addEventListener('pause', cancelFrame);
+  video.addEventListener('error', () => { cancelFrame(); paint(poster); });
+  poster.addEventListener('load', () => { if (video.readyState < 2 || reduced.matches) paint(poster); });
+  new ResizeObserver(() => {
+    paint(video.readyState >= 2 && !reduced.matches ? video : poster);
+  }).observe(wall);
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); }).observe(wall);
   narrow.addEventListener('change', sync);
+  reduced.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
-  new ResizeObserver(sync).observe(cover);
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }).observe(cover);
-  sync();
 })();
