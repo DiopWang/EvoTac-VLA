@@ -161,10 +161,16 @@ const iesObserver = new IntersectionObserver(([entry]) => {
   updateIesPlayback();
 }, { threshold: .3 });
 
-iesFigure.querySelector('img').decode().then(() => {
+const iesImage = iesFigure.querySelector('img');
+function enableIesPlayback() {
   iesObserver.observe(iesFigure.querySelector('.ies-viewport'));
   iesToggle.hidden = false;
-}).catch(() => { iesToggle.hidden = true; });
+}
+if (iesImage.complete && iesImage.naturalWidth > 0) {
+  enableIesPlayback();
+} else {
+  iesImage.addEventListener('load', enableIesPlayback, { once: true });
+}
 
 document.addEventListener('visibilitychange', updateIesPlayback);
 iesToggle.addEventListener('click', () => {
