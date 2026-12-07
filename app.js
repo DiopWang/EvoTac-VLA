@@ -221,23 +221,38 @@ document.querySelectorAll('[data-image]').forEach(button => button.addEventListe
     image.sizes = '(min-width: 1474px) 1352px, 95vw';
     image.srcset = button.dataset.previewSet;
     original.href = button.dataset.image;
-    original.hidden = false;
+    original.hidden = button.classList.contains('wipe-figure');
   } else {
     image.removeAttribute('srcset');
     image.removeAttribute('sizes');
     original.hidden = true;
     original.removeAttribute('href');
   }
+  $('wipe-zoom').hidden = !button.classList.contains('wipe-figure');
   image.src = button.dataset.image;
   image.alt = button.dataset.caption;
   $('lightbox-caption').textContent = button.dataset.caption;
   $('lightbox').showModal();
 }));
+$('wipe-zoom').addEventListener('click', () => {
+  const zoomed = $('figure-view').classList.toggle('zoomed');
+  const image = $('lightbox-image');
+  if (zoomed) {
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+  }
+  $('wipe-zoom').setAttribute('aria-pressed', String(zoomed));
+  $('wipe-zoom').textContent = zoomed ? 'Fit to window' : 'Zoom in';
+});
 $('close-lightbox').addEventListener('click', () => $('lightbox').close());
 $('lightbox').addEventListener('click', event => {
   if (event.target === $('lightbox')) $('lightbox').close();
 });
 $('lightbox').addEventListener('close', () => {
+  $('figure-view').classList.remove('zoomed');
+  $('wipe-zoom').hidden = true;
+  $('wipe-zoom').setAttribute('aria-pressed', 'false');
+  $('wipe-zoom').textContent = 'Zoom in';
   if (!iesEnlarged.hidden) {
     iesZoom.append(iesDiagram);
     iesFigure.querySelector('figcaption').append(iesToggle);
