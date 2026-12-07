@@ -182,6 +182,18 @@ keyButtons.forEach((button, index) => {
     $('key-evo-note').textContent = stage.evo;
     $('stage-title').textContent = stage.title;
     $('stage-copy').textContent = stage.cue;
+    const dial = $('stage-dial');
+    const label = 'T' + (index + 1);
+    if (dial.textContent !== label) {
+      dial.textContent = label;
+      $('key-insight').style.setProperty('--step', index + 1);
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dial.closest('.stage-insight').animate([
+          { opacity: .65, transform: 'translateY(3px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 220, easing: 'ease-out' });
+      }
+    }
   });
 });
 
