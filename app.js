@@ -96,27 +96,83 @@ document.querySelector('.results-breakdown-link').addEventListener('click', () =
 });
 document.querySelectorAll('[data-benchmark]').forEach(b=>b.addEventListener('click',()=>{setActive('[data-benchmark]',b);renderBenchmark(b.dataset.benchmark)}));
 
-document.querySelectorAll('[data-stage]').forEach(button => {
-  button.addEventListener('click', () => {
-    const index = Number(button.dataset.stage);
-    const stage = stages[index];
-    setActive('[data-stage]', button);
-    for (const [id, method] of [['key-ftp-image', 'ftp1'], ['key-evo-image', 'evotac']]) {
-      const img = $(id);
-      const stem = method + '-' + (index + 1);
-      const original = 'assets/key-stages/' + stem + '.webp';
-      const previews = [448, 640, 1120].map(width => `assets/previews/${stem}-${width}.webp ${width}w`);
-      img.srcset = [...previews, original + ' 1600w'].join(', ');
-      img.src = original;
+const keyMethods = [
+  { name: 'FTP-1', file: 'ftp1', id: 'key-ftp-image' },
+  { name: 'EvoTac-VLA', file: 'evotac', id: 'key-evo-image' }
+];
+const keyButtons = [...document.querySelectorAll('[data-stage]')];
+const firstPair = keyMethods.map(method => $(method.id));
+const stageSizes = firstPair[0].sizes;
+const keyPairs = new Map([[0, firstPair]]);
+let requestedStage = 0;
+
+function prepareKeyStage(index) {
+  if (!keyPairs.has(index)) {
+    const images = keyMethods.map(method => {
+      const image = new Image(1600, 919);
+      const stem = method.file + '-' + (index + 1);
+      image.id = method.id;
+      image.alt = method.name + ' during ' + stages[index].title.toLowerCase() + ', with left and right fingertip views';
+      image.sizes = stageSizes;
+      image.srcset = [448, 640, 1120, 1600].map(width =>
+        `assets/previews/${stem}-${width}.webp?v=2 ${width}w`
+      ).join(', ');
+      image.src = 'assets/key-stages/' + stem + '.webp';
+      return image;
+    });
+    keyPairs.set(index, images);
+  }
+  return keyPairs.get(index);
+}
+
+async function decodeKeyImage(image) {
+  try {
+    await image.decode();
+  } catch (error) {
+    if (image.complete && image.naturalWidth > 0) return;
+    if (!image.srcset) throw error;
+    image.removeAttribute('srcset');
+    await image.decode();
+  }
+}
+
+keyButtons.forEach((button, index) => {
+  button.addEventListener('click', async () => {
+    requestedStage = index;
+    const images = prepareKeyStage(index);
+    try {
+      await Promise.all(images.map(decodeKeyImage));
+    } catch {
+      keyPairs.delete(index);
+      return;
     }
-    $('key-ftp-image').alt = `FTP-1 during ${stage.title.toLowerCase()}, with left and right fingertip views`;
-    $('key-evo-image').alt = `EvoTac-VLA during ${stage.title.toLowerCase()}, with left and right fingertip views`;
+    if (requestedStage !== index) return;
+    images.forEach(image => {
+      const current = $(image.id);
+      if (current !== image) current.replaceWith(image);
+    });
+    setActive('[data-stage]', button);
+    const stage = stages[index];
     $('key-ftp-note').textContent = stage.ftp;
     $('key-evo-note').textContent = stage.evo;
     $('stage-title').textContent = stage.title;
     $('stage-copy').textContent = stage.cue;
   });
 });
+
+// Load the remaining pairs once the visitor reaches the comparison and T1 is ready.
+if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
+  const nearKeyFrames = new IntersectionObserver(async entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    nearKeyFrames.disconnect();
+    await Promise.allSettled(firstPair.map(image => image.decode()));
+    for (let i = 1; i < stages.length; i++) {
+      await Promise.allSettled(prepareKeyStage(i).map(decodeKeyImage));
+    }
+  }, { rootMargin: '240px 0px' });
+  nearKeyFrames.observe($('key-frames'));
+}
+
 function renderAblation(key){const d=ablations[key];$('ablation-bars').innerHTML=d.rows.map((r,i)=>barHTML(r[0],r[1],2,i===d.rows.length-1)).join('');$('ablation-insight').textContent=d.insight;$('ablation-source').textContent=`Source: manuscript, ${d.source}.`}
 document.querySelectorAll('[data-ablation]').forEach(b=>b.addEventListener('click',()=>{setActive('[data-ablation]',b);renderAblation(b.dataset.ablation)}));
 let previousFocus;
