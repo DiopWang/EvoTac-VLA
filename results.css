@@ -7,7 +7,7 @@
   position: relative; width: 100%; margin: 0;
   overflow: hidden; background: #153146;
 }
-.benchmark-scene img { display: block; width: 100%; height: auto; aspect-ratio: auto; }
+.benchmark-scene img { display: block; width: 100%; height: auto; aspect-ratio: 20 / 11; object-fit: cover; }
 .benchmark-brief { padding: clamp(.9rem, 1.5vw, 1.4rem); width: 100%; }
 .results-summary .benchmark-title { font-size: clamp(1.35rem,2vw,1.8rem); }
 .results-summary .benchmark-brief .protocol { margin: .7rem 0 0; padding-top: .65rem; }
