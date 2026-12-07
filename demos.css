@@ -204,6 +204,34 @@
 .demo-section[data-demo-group="real-world"] .demo-runs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 880px; }
 .demo-section[data-demo-group="real-world"] .demo-run img { aspect-ratio: 4 / 3; }
 
+@media (min-width: 761px) {
+  .demo-section[data-demo-group="real-world"] .demo-player {
+    display: grid;
+    max-width: 1032px;
+    grid-template-columns: minmax(0, 760px) minmax(160px, 200px);
+    grid-template-areas:
+      "title title"
+      "frame trials"
+      "controls ."
+      "status .";
+    column-gap: 24px;
+    align-items: start;
+  }
+  .demo-player > h3 { grid-area: title; }
+  .demo-player > .demo-frame { grid-area: frame; }
+  .demo-player > .demo-view-options { grid-area: controls; }
+  .demo-player > .demo-status { grid-area: status; }
+  .demo-section[data-demo-group="real-world"] .demo-runs {
+    grid-area: trials;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+  .demo-section[data-demo-group="real-world"] .demo-run img {
+    width: 46%;
+  }
+}
+
+
 @media (max-width: 620px) {
   .demo-section[data-demo-group="real-world"] .demo-runs { gap: 6px; }
   .demo-section[data-demo-group="real-world"] .demo-run { padding: 6px; gap: 5px; }
