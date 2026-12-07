@@ -57,11 +57,33 @@ const ablations={
 const $=id=>document.getElementById(id);
 function setActive(selector,current){document.querySelectorAll(selector).forEach(b=>{b.classList.toggle('active',b===current);b.setAttribute('aria-pressed',String(b===current))})}
 function barHTML(name,value,decimals,ours){return `<div class="bar-row ${ours?'ours':''}" aria-label="${name}: ${value.toFixed(decimals)} percent"><span class="bar-label">${name}</span><div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--value:${value}%"></div></div><span class="bar-value">${value.toFixed(decimals)}</span></div>`}
-const benchmarkScenes = {
-  univtac: { image: 'univtac-key-extraction.webp', alt: 'Robot gripper drawing the key from its purple fixture' },
-  openvitac: { image: 'gear-assembly-views.webp', alt: 'External and wrist views of the gripper aligning the red gear with the cyan gear' },
-  real: { image: 'wipe-board-trial1-contact.webp', alt: 'EvoTac-VLA gripping the blue eraser against the board during Wipe Board Trial 1' }
-};
+const benchmarkScene = document.querySelector('.benchmark-scene');
+const benchmarkPhotos = new Map([['univtac', $('benchmark-photo')]]);
+for (const template of benchmarkScene.querySelectorAll('template')) {
+  const image = template.content.querySelector('img');
+  benchmarkPhotos.set(image.dataset.benchmarkPhoto, image);
+}
+for (const image of benchmarkPhotos.values()) {
+  image.addEventListener('error', () => image.removeAttribute('srcset'), { once: true });
+}
+
+function prepareBenchmarkPhoto(key) {
+  const photo = benchmarkPhotos.get(key);
+  // Adopt the matching responsive image only when this section needs it.
+  if (photo.ownerDocument !== document) document.adoptNode(photo);
+  return photo;
+}
+
+if ('IntersectionObserver' in window && !navigator.connection?.saveData) {
+  const nearBenchmarks = new IntersectionObserver(entries => {
+    if (!entries.some(entry => entry.isIntersecting)) return;
+    nearBenchmarks.disconnect();
+    for (const key of ['openvitac', 'real']) {
+      prepareBenchmarkPhoto(key).decode().catch(() => {});
+    }
+  }, { rootMargin: '400px 0px' });
+  nearBenchmarks.observe(document.querySelector('.benchmark-tabs'));
+}
 
 function renderBenchmark(key) {
   const d = benchmarks[key];
@@ -70,10 +92,13 @@ function renderBenchmark(key) {
 
   $('benchmark-label').textContent = d.name;
   $('protocol').textContent = d.protocol;
-  const scene = benchmarkScenes[key];
-  const photo = $('benchmark-photo');
-  photo.src = 'assets/' + scene.image;
-  photo.alt = scene.alt;
+  const currentPhoto = $('benchmark-photo');
+  const photo = prepareBenchmarkPhoto(key);
+  if (currentPhoto !== photo) {
+    currentPhoto.removeAttribute('id');
+    photo.id = 'benchmark-photo';
+    currentPhoto.replaceWith(photo);
+  }
 
   const lead = Number((sorted[0].at(-1) - sorted[1].at(-1)).toFixed(d.decimals));
   chart.innerHTML = sorted.map(([name, ...scores], index) => {
