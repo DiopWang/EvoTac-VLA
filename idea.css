@@ -10,14 +10,24 @@
   align-items: start;
 }
 .idea-figure { margin: 0; }
-.idea-figure a {
+.ies-zoom {
+  width: 100%;
+  cursor: zoom-in;
   display: block;
   border: 1px solid var(--edge);
   background: #fff;
   padding: clamp(.35rem, .65vw, .65rem);
   border-radius: 12px;
 }
-.idea-figure a:hover { border-color: var(--accent-ink); }
+.ies-zoom:hover { border-color: var(--accent-ink); }
+.ies-zoom.is-expanded::before { content: ""; display: block; aspect-ratio: 2080 / 1080; }
+#ies-enlarged .ies-viewport {
+  max-width: calc(72vh * 2080 / 1080);
+  margin-inline: auto;
+  background: white;
+}
+#ies-enlarged img { display: block; width: 100%; height: auto; max-height: none; }
+#ies-enlarged .ies-toggle { margin-inline: auto; }
 .idea-figure img { display: block; width: 100%; height: auto; }
 .idea-figure figcaption {
   color: var(--secondary-ink);
@@ -75,7 +85,7 @@
     animation-play-state: var(--ies-play-state, paused);
     animation-timing-function: ease-in-out;
   }
-  .idea-figure.is-playing { --ies-play-state: running; }
+  .ies-viewport.is-playing { --ies-play-state: running; }
   .ies-cues > g { animation-name: ies-cue; }
   .ies-trace { animation-name: ies-draw; }
   .ies-arrowhead { animation-name: ies-show; }

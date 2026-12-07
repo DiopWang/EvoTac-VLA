@@ -233,7 +233,21 @@ document.querySelectorAll('[data-image]').forEach(button => button.addEventListe
   $('lightbox-caption').textContent = button.dataset.caption;
   $('lightbox').showModal();
 }));
-$('close-lightbox').addEventListener('click',()=>$('lightbox').close());$('lightbox').addEventListener('click',e=>{if(e.target===$('lightbox'))$('lightbox').close()});$('lightbox').addEventListener('close',()=>previousFocus?.focus());
+$('close-lightbox').addEventListener('click', () => $('lightbox').close());
+$('lightbox').addEventListener('click', event => {
+  if (event.target === $('lightbox')) $('lightbox').close();
+});
+$('lightbox').addEventListener('close', () => {
+  if (!iesEnlarged.hidden) {
+    iesZoom.append(iesDiagram);
+    iesFigure.querySelector('figcaption').append(iesToggle);
+    iesZoom.classList.remove('is-expanded');
+    iesEnlarged.hidden = true;
+    $('lightbox-image').hidden = false;
+    updateIesPlayback();
+  }
+  previousFocus?.focus({ preventScroll: true });
+});
 renderBenchmark('univtac');renderAblation('components');
 const benchmarkBars = $('benchmark-bars');
 new IntersectionObserver(([entry]) => {
@@ -242,11 +256,14 @@ new IntersectionObserver(([entry]) => {
 
 const iesFigure = document.querySelector('.idea-figure');
 const iesToggle = iesFigure.querySelector('.ies-toggle');
+const iesZoom = iesFigure.querySelector('.ies-zoom');
+const iesDiagram = $('ies-diagram');
+const iesEnlarged = $('ies-enlarged');
 let iesInView = false;
 let iesPaused = false;
 
 function updateIesPlayback() {
-  iesFigure.classList.toggle('is-playing', iesInView && !document.hidden && !iesPaused);
+  iesDiagram.classList.toggle('is-playing', (iesInView || !iesEnlarged.hidden) && !document.hidden && !iesPaused);
 }
 
 const iesObserver = new IntersectionObserver(([entry]) => {
@@ -256,7 +273,7 @@ const iesObserver = new IntersectionObserver(([entry]) => {
 
 const iesImage = iesFigure.querySelector('img');
 function enableIesPlayback() {
-  iesObserver.observe(iesFigure.querySelector('.ies-viewport'));
+  iesObserver.observe(iesDiagram);
   iesToggle.hidden = false;
 }
 if (iesImage.complete && iesImage.naturalWidth > 0) {
@@ -264,6 +281,19 @@ if (iesImage.complete && iesImage.naturalWidth > 0) {
 } else {
   iesImage.addEventListener('load', enableIesPlayback, { once: true });
 }
+
+iesZoom.addEventListener('click', () => {
+  previousFocus = iesZoom;
+  if (!iesImage.hasAttribute('src')) loadResearchFigure(iesImage);
+  iesZoom.classList.add('is-expanded');
+  iesEnlarged.hidden = false;
+  iesEnlarged.append(iesDiagram, iesToggle);
+  $('lightbox-image').hidden = true;
+  $('lightbox-original').hidden = true;
+  $('lightbox-caption').textContent = iesFigure.querySelector('figcaption span').textContent;
+  $('lightbox').showModal();
+  updateIesPlayback();
+});
 
 document.addEventListener('visibilitychange', updateIesPlayback);
 iesToggle.addEventListener('click', () => {
