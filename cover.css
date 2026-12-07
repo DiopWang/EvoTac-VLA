@@ -96,7 +96,7 @@
 }
 .cover-resources li {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: .5rem;
   padding: .36rem .75rem;
   border: 1px solid #7793a670;
@@ -104,6 +104,16 @@
   background: #0c2336e8;
   color: #f3f5fb;
   line-height: 1.4;
+}
+.cover-resources svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: #8ddbc7;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .cover-resources strong { font-size: .875rem; font-weight: 650; }
 .cover-resources span { font-size: .75rem; color: #afe2d7; }
@@ -116,7 +126,10 @@
   .project-cover .hero-wordmark { width: min(75vw, 380px); }
 }
 
-@media (max-width: 360px) {
-  .cover-resources { gap: .4rem; }
-  .cover-resources li { gap: .3rem; padding-inline: .45rem; }
+@media (max-width: 390px) {
+  .cover-resources { gap: .35rem; }
+  .cover-resources svg { width: .8rem; height: .8rem; }
+  .cover-resources strong { font-size: .8125rem; }
+  .cover-resources span { font-size: .71875rem; }
+  .cover-resources li { gap: .2rem; padding-inline: .32rem; }
 }
