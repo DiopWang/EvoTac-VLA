@@ -190,7 +190,12 @@ html { scroll-behavior: auto; }
 .key-comparison figure { margin: 0; min-width: 0; }
 .key-comparison img { display: block; width: 100%; height: auto; border-radius: 4px; }
 .key-comparison figcaption { display: grid; gap: .22rem; padding-top: .55rem; font-size: .88rem; line-height: 1.45; color: var(--secondary-ink); }
-.key-comparison figcaption strong { color: var(--copy); }
+.key-comparison figcaption strong {
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.25;
+  color: #aa3544;
+}
+[data-theme="dark"] .key-comparison figure:first-child strong { color: #ff9ca5; }
 .key-comparison figure:last-child strong { color: var(--accent-ink); }
 @media (min-width: 761px) {
   .key-explorer .key-narrative { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 2rem; align-items: start; }
