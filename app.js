@@ -230,8 +230,8 @@ document.querySelectorAll('[data-image]').forEach(button => button.addEventListe
   }
   $('wipe-zoom').hidden = !button.classList.contains('wipe-figure');
   image.src = button.dataset.image;
-  image.alt = button.dataset.caption;
-  $('lightbox-caption').textContent = button.dataset.caption;
+  image.alt = button.dataset.caption || button.querySelector('img')?.alt || '';
+  $('lightbox-caption').textContent = button.dataset.caption || '';
   $('lightbox').showModal();
 }));
 $('wipe-zoom').addEventListener('click', () => {
