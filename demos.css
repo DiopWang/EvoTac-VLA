@@ -205,10 +205,13 @@
 .demo-section[data-demo-group="real-world"] .demo-run img { aspect-ratio: 4 / 3; }
 
 @media (min-width: 761px) {
-  .demo-section[data-demo-group="real-world"] .demo-player {
+  .demo-section { --demo-frame-max: 840px; }
+  .demo-section[data-demo-group="real-world"] { --demo-frame-max: 760px; }
+  .demo-section[data-demo-group] .demo-player {
     display: grid;
-    max-width: 1032px;
-    grid-template-columns: minmax(0, 760px) minmax(160px, 200px);
+    max-width: calc(var(--demo-frame-max) + 272px);
+    margin-inline: auto;
+    grid-template-columns: minmax(0, var(--demo-frame-max)) minmax(160px, 200px);
     grid-template-areas:
       "title title"
       "frame trials"
@@ -221,11 +224,12 @@
   .demo-player > .demo-frame { grid-area: frame; }
   .demo-player > .demo-view-options { grid-area: controls; }
   .demo-player > .demo-status { grid-area: status; }
-  .demo-section[data-demo-group="real-world"] .demo-runs {
+  .demo-section[data-demo-group] .demo-runs {
     grid-area: trials;
     grid-template-columns: minmax(0, 1fr);
     margin-top: 0;
   }
+  .demo-run img { width: 36%; }
   .demo-section[data-demo-group="real-world"] .demo-run img {
     width: 46%;
   }
