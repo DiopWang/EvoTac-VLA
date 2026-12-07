@@ -236,5 +236,6 @@ html { scroll-behavior: auto; }
   font-size: clamp(1.25rem, 2vw, 1.55rem);
   line-height: 1.2;
 }
+#contact .case-heading .small-label { text-transform: uppercase; }
 #contact .case-heading { gap: .55rem; grid-template-columns: 1fr; margin-bottom: 1.1rem; }
 #contact .key-narrative h4 { min-height: 0; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.25; }
