@@ -103,12 +103,12 @@ function renderBenchmark(key) {
   const lead = Number((sorted[0].at(-1) - sorted[1].at(-1)).toFixed(d.decimals));
   chart.innerHTML = sorted.map(([name, ...scores], index) => {
     const value = scores.at(-1).toFixed(d.decimals);
-    const rank = String(index + 1).padStart(2, '0');
+    const rank = index + 1;
     const leadBadge = index === 0
       ? `<span class="rank-lead" title="${lead} percentage points ahead of ${sorted[1][0]}" aria-label="${lead} percentage points ahead of ${sorted[1][0]}">+${lead} pp</span>`
       : '';
     return `<div class="bar-row ${name === 'EvoTac-VLA' ? 'ours' : ''}" style="--bar-delay:${index * 45}ms">
-      <span class="rank-number" aria-label="Rank ${index + 1}">${rank}</span>
+      <span class="rank-number" aria-label="Rank ${rank}">${rank}</span>
       <span class="bar-label">${name}</span>
       <div class="bar-track" aria-hidden="true"><div class="bar-fill" style="--value:${value}%"></div></div>
       <span class="rank-result">${leadBadge}<span class="bar-value">${value}%</span></span>
