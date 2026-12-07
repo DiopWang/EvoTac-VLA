@@ -411,9 +411,9 @@ const robotTasks = [
     "label": "Wipe Board",
     "clips": [
       {
-        "src": "assets/demos/real-world/wipe-board/trial-1-approach.avif",
-        "poster": "assets/demos/real-world/wipe-board/trial-1-new.jpg",
-        "duration": 14.5,
+        "src": "assets/demos/real-world/wipe-board/trial-1-continuous.avif",
+        "poster": "assets/demos/real-world/wipe-board/trial-1-continuous.jpg",
+        "duration": 22.75,
         "width": 896,
         "height": 672
       },
