@@ -84,6 +84,7 @@
 .cover-credits .cover-affiliations { max-width: 650px; margin-inline: auto; }
 .cover-affiliations, .cover-credit-notes { font-size: .825rem; }
 .cover-credit-notes { color: #bccee0; }
+.cover-credit-notes a { color: #a9ded3; text-decoration: underline; text-underline-offset: .18em; }
 .cover-credits sup { margin-inline: .1em; color: #a9ded3; line-height: 0; }
 .cover-resources {
   display: flex;
