@@ -438,25 +438,25 @@ const robotTasks = [
     "label": "Lift Bottle",
     "clips": [
       {
-        "src": "assets/demos/real-world/lift-bottle/trial-1-3x.mp4",
-        "poster": "assets/demos/real-world/lift-bottle/trial-1.jpg?v=20",
-        "duration": 12.2,
-        "width": 944,
-        "height": 708
+        "src": "assets/demos/real-world/lift-bottle/trial-1-3x.mp4?v=84",
+        "poster": "assets/demos/real-world/lift-bottle/trial-1.jpg?v=84",
+        "duration": 12.8,
+        "width": 960,
+        "height": 600
       },
       {
-        "src": "assets/demos/real-world/lift-bottle/trial-2-3x.mp4?v=83",
-        "poster": "assets/demos/real-world/lift-bottle/trial-2.jpg?v=83",
-        "duration": 9.8,
-        "width": 1088,
-        "height": 720
+        "src": "assets/demos/real-world/lift-bottle/trial-2-3x.mp4?v=84",
+        "poster": "assets/demos/real-world/lift-bottle/trial-2.jpg?v=84",
+        "duration": 10.3,
+        "width": 960,
+        "height": 600
       },
       {
-        "src": "assets/demos/real-world/lift-bottle/trial-3-3x.mp4?v=83",
-        "poster": "assets/demos/real-world/lift-bottle/trial-3.jpg?v=83",
-        "duration": 9.1,
-        "width": 1088,
-        "height": 720
+        "src": "assets/demos/real-world/lift-bottle/trial-3-3x.mp4?v=84",
+        "poster": "assets/demos/real-world/lift-bottle/trial-3.jpg?v=84",
+        "duration": 9.6,
+        "width": 960,
+        "height": 600
       }
     ]
   }
