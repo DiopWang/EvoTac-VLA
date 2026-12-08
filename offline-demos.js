@@ -330,9 +330,9 @@ const robotTasks = [
     "label": "Grasp Chip",
     "clips": [
       {
-        "src": "assets/demos/real-world/grasp-chip/trial-1.mp4?v=70",
-        "poster": "assets/demos/real-world/grasp-chip/trial-1.jpg?v=70",
-        "duration": 11.2,
+        "src": "assets/demos/real-world/grasp-chip/trial-3.mp4?v=70",
+        "poster": "assets/demos/real-world/grasp-chip/trial-3.jpg?v=70",
+        "duration": 12.9,
         "width": 912,
         "height": 684
       },
@@ -344,9 +344,9 @@ const robotTasks = [
         "height": 684
       },
       {
-        "src": "assets/demos/real-world/grasp-chip/trial-3.mp4?v=70",
-        "poster": "assets/demos/real-world/grasp-chip/trial-3.jpg?v=70",
-        "duration": 12.9,
+        "src": "assets/demos/real-world/grasp-chip/trial-1.mp4?v=70",
+        "poster": "assets/demos/real-world/grasp-chip/trial-1.jpg?v=70",
+        "duration": 11.2,
         "width": 912,
         "height": 684
       }
