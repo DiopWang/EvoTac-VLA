@@ -445,18 +445,18 @@ const robotTasks = [
         "height": 708
       },
       {
-        "src": "assets/demos/real-world/lift-bottle/trial-2-3x.mp4",
-        "poster": "assets/demos/real-world/lift-bottle/trial-2.jpg?v=20",
+        "src": "assets/demos/real-world/lift-bottle/trial-2-3x.mp4?v=83",
+        "poster": "assets/demos/real-world/lift-bottle/trial-2.jpg?v=83",
         "duration": 9.8,
-        "width": 880,
-        "height": 660
+        "width": 1088,
+        "height": 720
       },
       {
-        "src": "assets/demos/real-world/lift-bottle/trial-3-3x.mp4",
-        "poster": "assets/demos/real-world/lift-bottle/trial-3.jpg?v=20",
+        "src": "assets/demos/real-world/lift-bottle/trial-3-3x.mp4?v=83",
+        "poster": "assets/demos/real-world/lift-bottle/trial-3.jpg?v=83",
         "duration": 9.1,
-        "width": 880,
-        "height": 660
+        "width": 1088,
+        "height": 720
       }
     ]
   }
