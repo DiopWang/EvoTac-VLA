@@ -79,10 +79,10 @@
   margin: 0;
   padding: 0;
 }
-.cover-authors { font-size: clamp(.875rem, 1.3vw, 1.05rem); font-weight: 600; }
+.cover-authors { font-size: clamp(1rem, 1.55vw, 1.1875rem); font-weight: 600; }
 .cover-authors li { white-space: nowrap; }
 .cover-credits .cover-affiliations { max-width: 650px; margin-inline: auto; }
-.cover-affiliations, .cover-credit-notes { font-size: .825rem; }
+.cover-affiliations, .cover-credit-notes { font-size: clamp(.9rem, 1.2vw, .975rem); }
 .cover-credit-notes { color: #bccee0; }
 .cover-credit-notes a { color: #a9ded3; text-decoration: underline; text-underline-offset: .18em; }
 .cover-credits sup { margin-inline: .1em; color: #a9ded3; line-height: 0; }
@@ -116,8 +116,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.cover-resources strong { font-size: .875rem; font-weight: 650; }
-.cover-resources span { font-size: .75rem; color: #afe2d7; }
+.cover-resources strong { font-size: 1rem; font-weight: 650; }
+.cover-resources span { font-size: .875rem; color: #afe2d7; }
 @media (max-width: 700px) {
   .project-cover { min-height: clamp(530px, 72svh, 735px); }
   .cover-scenes::after {
@@ -130,7 +130,7 @@
 @media (max-width: 390px) {
   .cover-resources { gap: .35rem; }
   .cover-resources svg { width: .8rem; height: .8rem; }
-  .cover-resources strong { font-size: .8125rem; }
-  .cover-resources span { font-size: .71875rem; }
+  .cover-resources strong { font-size: .9375rem; }
+  .cover-resources span { font-size: .8125rem; }
   .cover-resources li { gap: .2rem; padding-inline: .32rem; }
 }
