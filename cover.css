@@ -95,7 +95,7 @@
   padding: 0;
   list-style: none;
 }
-.cover-resources li {
+.cover-resources :is(a, li:not(:has(a))) {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
@@ -132,5 +132,8 @@
   .cover-resources svg { width: .8rem; height: .8rem; }
   .cover-resources strong { font-size: .9375rem; }
   .cover-resources span { font-size: .8125rem; }
-  .cover-resources li { gap: .2rem; padding-inline: .32rem; }
+  .cover-resources :is(a, li:not(:has(a))) { gap: .2rem; padding-inline: .32rem; }
 }
+
+.cover-resources a { text-decoration: none; }
+.cover-resources a:hover, .cover-resources a:focus-visible { border-color: #8ddbc7; background: #173a46; }

@@ -59,3 +59,21 @@ window.addEventListener('hashchange', scheduleUpdate);
 window.addEventListener('pageshow', scheduleUpdate);
 new ResizeObserver(scheduleUpdate).observe(document.getElementById('main'));
 scheduleUpdate();
+
+const copyCitation = document.getElementById('copy-citation');
+const citationEntry = document.getElementById('citation-entry');
+const citationStatus = document.getElementById('citation-status');
+copyCitation.hidden = false;
+copyCitation.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(citationEntry.textContent);
+    citationStatus.textContent = 'BibTeX copied.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(citationEntry);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    citationStatus.textContent = 'BibTeX selected. Use your device’s copy command.';
+  }
+});

@@ -243,3 +243,29 @@ html { scroll-behavior: auto; }
 #contact .case-heading .small-label { text-transform: uppercase; }
 #contact .case-heading { gap: .55rem; grid-template-columns: 1fr; margin-bottom: 1.1rem; }
 #contact .key-narrative h4 { min-height: 0; font-size: clamp(1.1rem, 1.6vw, 1.35rem); line-height: 1.25; }
+
+.citation-section { background: var(--paper); color: var(--copy); }
+.citation-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.citation-heading h2 { margin: 0; }
+#copy-citation {
+  padding: .55rem .9rem;
+  border: 1px solid var(--edge);
+  border-radius: .45rem;
+  color: var(--accent-ink);
+  background: var(--paper);
+  font: inherit;
+  cursor: pointer;
+}
+#copy-citation:hover { border-color: var(--accent-ink); }
+.citation-section pre {
+  margin: 1.2rem 0 0;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+  background: var(--wash);
+  font-size: .875rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#citation-status { margin-top: .4rem; color: var(--accent-ink); font-size: .875rem; }
